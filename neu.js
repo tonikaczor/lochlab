@@ -2,14 +2,14 @@
 /* Tonfunk Lab: „Neu in dieser Version“. Stichpunkte je Version mit Fundort. Bei jedem Release oben einen Block ergänzen und den ältesten löschen, so dass genau 3 bleiben. */
 (function (root) {
   const LOG = [
+    { v: 'v79.199', items: [
+      ['Schnellsprung in jedem Lab', 'Tippe oben auf die Lupe oder drücke Strg+K, dann findest du jedes Lab, jeden Reiter, jedes Lernheft und jede Aufgabe mit einem Wort, zum Beispiel „Pt100“ oder „Netzteil“. Ein Tipp auf den Treffer bringt dich direkt hin, ohne den Umweg über die Startseite. Ohne Eingabe siehst du deine zuletzt bearbeiteten Aufgaben.', 'Alle Labs'],
+    ] },
     { v: 'v79.198', items: [
       ['Noch mehr Mappen', 'Weitere Labs, die zusammengehören, teilen sich jetzt eine Karte, zum Beispiel Analogtechnik mit Netzteil und Thermik, Messen mit Sensorik, Zerspanen mit CNC und Maschinen oder Kalkulation mit Buchführung. Die Labs-Seite wird dadurch kürzer. Aufgaben und Fortschritt bleiben, wie sie waren.', 'Startseite'],
     ] },
     { v: 'v79.197', items: [
       ['Fachgespräch üben', 'Neu in der Prüfungs-Mappe: das Fachgespräch-Lab. Du planst einen Arbeitsauftrag mit Zeitplan und Puffer, teilst deinen Vortrag zeitlich auf und übst das Fachgespräch mit Leitfragen. Dazu 43 Aufgaben von der Unterweisung bis zur Rückmeldung. Alles spielt in einem erfundenen Modellbetrieb.', 'Fachgespräch-Lab'],
-    ] },
-    { v: 'v78.196', items: [
-      ['Labs in Mappen', 'Labs, die zusammengehören, teilen sich jetzt eine Karte: zum Beispiel SchaltLab und LochLab, SimLab und HausLab, Pneumatik und Hydraulik, Prüfungs-Lab und Systemanalyse. Die anderen Teile stehen als Knopf in der Karte. Im Lab selbst führt „Mappe:“ oben rechts zu den anderen Teilen. Aufgaben und Fortschritt bleiben, wie sie waren.', 'Startseite'],
     ] },
       ];
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

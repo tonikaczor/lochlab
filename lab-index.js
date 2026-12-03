@@ -1,5 +1,5 @@
 /* Erzeugt von werkzeuge/lab-index.js bei jedem Release. Nur für die App Ausbildungsplanung EGS, wird im Lab nicht geladen. Nicht von Hand ändern. */
-window.EGS_LABINDEX = { stand: "2026-11-27", labVersion: "v79.198", seiten: [
+window.EGS_LABINDEX = { stand: "2026-12-03", labVersion: "v79.199", seiten: [
   {"id":"layout","titel":"LochLab","module":["L1","PJ1"],"aufgaben":32,"berufe":["egs","ige"],"mappe":"schaltplan"},
   {"id":"schaltplan","titel":"SchaltLab","module":["B1","B2"],"aufgaben":38,"berufe":["egs","ige"],"mappe":"schaltplan"},
   {"id":"simlab","titel":"SimLab","module":["B1","B2","B3","HL"],"aufgaben":41,"berufe":["egs","ige"],"mappe":"simlab"},

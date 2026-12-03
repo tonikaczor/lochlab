@@ -74,7 +74,7 @@
   }
 
   /* ------------------------------------------------------------------ Zustand */
-  var S = { band: null, teile: null, info: null, blatt: null, name: null, sig: '', sel: '', mehr: null, hdr: null, app: null, tabs: null, engine: false };
+  var S = { such: null, band: null, teile: null, info: null, blatt: null, name: null, sig: '', sel: '', mehr: null, hdr: null, app: null, tabs: null, engine: false };
 
   /* ------------------------------------------------------------------ 4.1 Kopfzeile */
   function kopf() {
@@ -100,7 +100,22 @@
       b.addEventListener('click', function (e) { e.stopPropagation(); infoUmschalten(); });
       h.appendChild(b); S.info = b;
     }
+    if (!S.such) {   /* Schnellsprung (sprung.js, wird erst beim Öffnen geladen): Lupenknopf links vom Info-Knopf, dazu Strg+K bzw. Cmd+K */
+      var q = mk('button', 'lr-info lr-such'); q.type = 'button'; q.id = 'lrSuche';
+      q.setAttribute('aria-label', 'Schnellsprung: Lab, Aufgabe oder Heft suchen'); q.title = 'Suchen (Strg+K)';
+      q.innerHTML = '<svg class="lr-lupe" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>';
+      q.addEventListener('click', function (e) { e.stopPropagation(); sprung(); });
+      h.appendChild(q); S.such = q;
+      doc.addEventListener('keydown', function (e) { if ((e.key === 'k' || e.key === 'K') && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey) { e.preventDefault(); sprung(); } }, true);
+    }
     titel();
+  }
+  function sprung() {
+    try {
+      if (root.Sprung) { root.Sprung.open(); return; }
+      var sc = doc.createElement('script'); sc.src = 'sprung.js'; sc.onload = function () { if (root.Sprung) root.Sprung.open(); };
+      doc.head.appendChild(sc);
+    } catch (e) {}
   }
   function titel() {
     if (!S.name) return;

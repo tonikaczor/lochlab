@@ -160,6 +160,7 @@
     return idx;
   }
   if (typeof module === 'object' && module.exports) module.exports = { norm, fold, search, countText, buildIndex, wikiSplit, wikiHref, HEFTE, SEITEN, REITER, MIN, MAX_HEFT, MAX_AUFG, MAX_ORT, MAX_WIKI, MAX_WIKI_REGLER };
+  root.HomeSearchCore = { norm, fold, search, buildIndex, countText };   // für sprung.js (Schnellsprung in den Labs)
   if (typeof document === 'undefined') return;
 
   const doc = document, esc = s => toStr(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
