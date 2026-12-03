@@ -245,7 +245,7 @@
     inputRow(c, r, s);
     r(f.steps === 4 && f.pos === 4, 'Der Motor macht genau 4 Schritte vorwärts', 'Gezählte Schritte: ' + fm(f.steps, 0) + ', Rotorlage: ' + fm(f.pos, 0) + ' Schritte. Das Vollschritt-Muster [A1 A2 B1 B2] lautet 1010, 0110, 0101, 1001 und dann wieder 1010. Diese Reihenfolge ergibt vorwärts.');
     r(fin(f.angle) && Math.abs(f.angle - 7.2) <= 0.5, 'Die Welle hat sich um 7,2° gedreht (4 · 1,8°)', 'Gemessener Winkel: ' + fm(f.angle, 1) + '°.');
-    r(f.lostSteps === 0, 'Es gehen keine Schritte verloren', 'Schalte die Muster mit genug Pause (mindestens 0,2 s) nacheinander.');
+    r(f.lostSteps === 0, 'Es gehen keine Schritte verloren', 'Schalte die Muster mit genug Pause (mindestens 0,3 s) nacheinander.');
   });
   const checkAn15 = mk('schritt', (c, r) => {
     const ctl = Object.assign({ stepMode: 'voll', rate: 100, current: 1 }, initial(c), { mode: 'auto', dir: 'vor', load: 0.05, run: false });
@@ -294,7 +294,7 @@
       if ('connection' in st) viaConn = true;
     });
     const pauseOk = usesK ? (k2off !== null && k3on - k2off >= 50 && k3on - k2off <= 2000) : viaConn;
-    r(pauseOk, 'Zwischen K2 aus und K3 an liegt eine Pause von 50 ms bis 2 s', usesK ? 'K2 aus bei ' + fm(k2off === null ? NaN : k2off / 1000, 2) + ' s, K3 an bei ' + fm(k3on / 1000, 2) + ' s. Die Pause verhindert, dass der Lichtbogen des Sternschützes das Dreieckschütz trifft.' : 'Benutze K2 und K3 mit einer kleinen Zeitverzögerung dazwischen.');
+    r(pauseOk, 'Zwischen K2 aus und K3 an liegt eine Pause von 50 ms bis 2 s', usesK ? 'K2 aus bei ' + fm(k2off === null ? NaN : k2off / 1000, 2) + ' s, K3 an bei ' + fm(k3on / 1000, 2) + ' s. Die Pause gibt dem Lichtbogen im Sternschütz Zeit zu erlöschen. Zieht K3 vorher an, entsteht über den Lichtbogen ein Kurzschluss.' : 'Benutze K2 und K3 mit einer kleinen Zeitverzögerung dazwischen.');
     r(f.conn === 'dreieck' && fin(f.rpm) && f.rpm >= 1440, 'Am Ende läuft der Motor im Dreieck mit voller Drehzahl (mindestens 1440 1/min)', 'Am Ende: Schaltung „' + f.conn + '“, ' + fm(f.rpm, 0) + ' 1/min.');
     const sternMs = s.samples.filter(x => x.state.conn === 'stern').length * 5;
     r(sternMs > 0 && sternMs <= 8000, 'Die Sternphase dauert höchstens 8 s', 'Der Motor lief ' + fm(sternMs / 1000, 1) + ' s im Stern. Nach dem Hochlauf soll auf Dreieck geschaltet werden.');
@@ -304,7 +304,7 @@
     const s = run('drehstrom', [], 12000, ctl), f = s.final || {};
     inputRow(c, r, s);
     r(fin(f.fMotor) && f.fMotor > 5 && Math.abs(f.fMotor - 50) > 1, 'Der Motor wird vom Frequenzumrichter gespeist (Frequenz am Motor weicht von 50 Hz ab)', 'Frequenz am Motor: ' + fm(f.fMotor, 1) + ' Hz. Wähle „Frequenzumrichter“ als Speisung und schalte K1 (Freigabe) ein.');
-    r(fin(f.rpm) && Math.abs(f.rpm - 900) <= 27, 'Die Wellendrehzahl liegt bei 900 1/min (±3 %)', 'Gemessen nach 12 s: ' + fm(f.rpm, 0) + ' 1/min. Näherung: n ≈ 60 · f / p · (1 − Schlupf), mit p = 2 und etwa 2 % Schlupf bei dieser Last.');
+    r(fin(f.rpm) && Math.abs(f.rpm - 900) <= 27, 'Die Wellendrehzahl liegt bei 900 1/min (±3 %)', 'Gemessen nach 12 s: ' + fm(f.rpm, 0) + ' 1/min. Näherung: n ≈ 60 · f / p · (1 − Schlupf), mit p = 2. Bei 4 Nm bleibt die Welle etwa 30 1/min hinter dem Drehfeld zurück, bei 31 Hz sind das rund 3 % Schlupf.');
     r(!f.fuTrip && !faultRe(s, /Überstrom|Überhitz/i), 'Der Umrichter läuft ohne Störung', 'Der Umrichter hat abgeschaltet oder der Motor wurde zu heiß. Wähle eine längere Hochlaufzeit.');
   });
 
@@ -411,7 +411,7 @@
       check: askCheck(37.5, [[0.375, 'Du hast den Tastgrad als Anteil angegeben (0,375). Gefragt ist Prozent: mal 100.'], [62.5, 'Das ist der Anteil der Ausschaltzeit (100 % minus Tastgrad).'], [266.7, 'Du hast die Brüche vertauscht. Der Tastgrad ist höchstens 100 %.']]) },
     { id: 'an6', lab: 'ant', cat: 'Gleichstrom und H-Brücke', title: 'Zieldrehzahl mit PWM einstellen', level: 1, rig: 'gleichstrom',
       text: 'Der Getriebemotor am Gleichstrom-Prüfstand wird mit 12 V Betriebsspannung und seinem Nennlastmoment von 0,005 Nm betrieben. Bei vollem Tastgrad dreht er mit etwa 4700 1/min. Stelle im PWM-Betrieb den Tastgrad so ein, dass der Motor mit 3000 1/min dreht (Abweichung höchstens 5 %).',
-      hint: ['Bei gleichbleibender Last ist die Drehzahl ungefähr proportional zur mittleren Spannung, also zum Tastgrad.', 'Der volle Tastgrad (100 %) gibt rund 4700 1/min. Du brauchst 3000 / 4700 davon. Probiere den Wert am Prüfstand aus und lies die Drehzahl am Messgerät ab.', 'Tastgrad ≈ 3000 / 4700 ≈ 0,64 bis 0,72. Mit 71 % läuft der Motor mit etwa 3000 1/min.'],
+      hint: ['Bei gleichbleibender Last ist die Drehzahl ungefähr proportional zur mittleren Spannung, also zum Tastgrad.', 'Der volle Tastgrad (100 %) gibt rund 4700 1/min. Du brauchst 3000 / 4700 davon. Probiere den Wert am Prüfstand aus und lies die Drehzahl am Messgerät ab.', 'Tastgrad ≈ 3000 / 4700 ≈ 0,64 ist nur der Startwert: Am Ankerwiderstand fällt Spannung ab, darum dreht der Motor mit 64 % erst etwa 2600 1/min. Mit 71 % läuft er mit etwa 3000 1/min.'],
       start: () => S('gleichstrom', { mode: 'pwm', dir: 'vor', duty: 100, uSupply: 12, motor: 'getriebe12', load: 0.005 }), sol: () => S('gleichstrom', { mode: 'pwm', dir: 'vor', duty: 71, uSupply: 12, motor: 'getriebe12', load: 0.005 }),
       check: checkAn6 },
     { id: 'an7', lab: 'ant', cat: 'Gleichstrom und H-Brücke', title: 'Schaltfolge ohne Brückenkurzschluss', level: 2, rig: 'gleichstrom',
@@ -515,13 +515,13 @@
       check: askCheck(3.2 * 4.5 * 0.95, [[3.2 * 4.5, 'Du hast den Wirkungsgrad vergessen. Die Verluste verringern das Abtriebsmoment: mal η.'], [3.2 / 4.5 * 0.95, 'Du hast durch i geteilt. Bei einer Untersetzung (i größer als 1) steigt das Moment.']]) },
     /* ------------------------------------------------------------ Fehlersuche */
     { id: 'an24', lab: 'ant', cat: 'Fehlersuche', title: 'Motor dreht falsch herum', level: 1, rig: 'drehstrom',
-      text: 'Ein neu angeschlossener Drehstrommotor treibt eine Pumpe an (Last 3 Nm). Er läuft, aber in die falsche Richtung: Die Pumpe fördert nichts, weil sie linksherum dreht. Am Prüfstand ist das der Schalter „Drehrichtung links“. Behebe den Fehler so, dass der Motor rechtsherum (positive Drehzahl) mit voller Drehzahl läuft und die Anlage keinen Fehler meldet.',
-      hint: ['Beim Drehstrommotor bestimmt die Reihenfolge der Außenleiter die Drehrichtung des Drehfelds. Das Vorzeichen der Drehzahl am Messgerät zeigt dir die Richtung.', 'Zum Umkehren der Drehrichtung vertauscht man zwei beliebige Außenleiter. Am Prüfstand entspricht das dem Schalter „Drehrichtung links“. Er steht in der Startvorlage fälschlich an.', 'Schalte „Drehrichtung links“ aus, K1 bleibt an. Der Motor läuft dann mit etwa 1476 1/min rechts herum.'],
+      text: 'Ein neu angeschlossener Drehstrommotor treibt eine Pumpe an (Last 3 Nm). Er läuft, aber in die falsche Richtung: Die Pumpe fördert kaum noch, weil sie linksherum dreht. Am Prüfstand ist das der Schalter „Drehrichtung links“. Behebe den Fehler so, dass der Motor rechtsherum (positive Drehzahl) mit voller Drehzahl läuft und die Anlage keinen Fehler meldet.',
+      hint: ['Beim Drehstrommotor bestimmt die Reihenfolge der Außenleiter die Drehrichtung des Drehfelds. Das Vorzeichen der Drehzahl am Messgerät zeigt dir die Richtung.', 'Zum Umkehren der Drehrichtung vertauscht man zwei beliebige Außenleiter, an der echten Anlage nur im freigeschalteten Zustand nach den fünf Sicherheitsregeln. Am Prüfstand entspricht das dem Schalter „Drehrichtung links“. Er steht in der Startvorlage fälschlich an.', 'Schalte „Drehrichtung links“ aus, K1 bleibt an. Der Motor läuft dann mit etwa 1476 1/min rechts herum.'],
       start: () => S('drehstrom', { source: 'netz', connection: 'dreieck', K1: true, K2: false, K3: false, reverse: true, load: 3 }), sol: () => S('drehstrom', { source: 'netz', connection: 'dreieck', K1: true, K2: false, K3: false, reverse: false, load: 3 }),
       check: checkAn24 },
     { id: 'an25', lab: 'ant', cat: 'Fehlersuche', title: 'Motor brummt und läuft nicht an', level: 2, rig: 'drehstrom',
       text: 'Ein Drehstrommotor an einer Lüftung (Last 3 Nm) brummt laut, läuft nicht an und wird schnell heiß. Ein Prüfer misst an den Klemmen nur zwei Phasen mit Spannung, die dritte Sicherung ist durchgebrannt. Am Prüfstand heißt der Fehler „Phasenausfall“. Behebe die Ursache so, dass der Motor normal anläuft, seine Nenndrehzahl erreicht und kühl bleibt.',
-      hint: ['Ein Drehstrommotor braucht alle drei Außenleiter, damit ein Drehfeld entsteht. Fehlt eine Phase, gibt es nur ein Wechselfeld und kein Anlaufmoment.', 'Der Strom steigt, weil die Wicklung kein Drehfeld bekommt, und das Brummen kommt vom Wechselfeld. Beseitige den Fehler an der Ursache, nicht an den Folgen.', 'Schalte den Fehler „Phasenausfall“ aus (neue Sicherung eingesetzt), K1 bleibt an. Der Motor läuft dann an und hält seine Nenndrehzahl.'],
+      hint: ['Ein Drehstrommotor braucht alle drei Außenleiter, damit ein Drehfeld entsteht. Fehlt eine Phase, gibt es nur ein Wechselfeld und kein Anlaufmoment.', 'Der Strom steigt, weil die Wicklung kein Drehfeld bekommt, und das Brummen kommt vom Wechselfeld. Beseitige den Fehler an der Ursache, nicht an den Folgen.', 'Schalte den Fehler „Phasenausfall“ aus (an der echten Anlage: freischalten, die Ursache für die ausgelöste Sicherung suchen und beheben, dann eine neue Sicherung gleicher Größe einsetzen), K1 bleibt an. Der Motor läuft dann an und hält seine Nenndrehzahl.'],
       start: () => S('drehstrom', { source: 'netz', connection: 'dreieck', K1: true, K2: false, K3: false, reverse: false, phaseLoss: true, load: 3 }), sol: () => S('drehstrom', { source: 'netz', connection: 'dreieck', K1: true, K2: false, K3: false, reverse: false, phaseLoss: false, load: 3 }),
       check: checkAn25 },
     { id: 'an26', lab: 'ant', cat: 'Fehlersuche', title: 'Getriebe wird heiß', level: 2, rig: 'getriebe',

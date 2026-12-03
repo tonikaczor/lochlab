@@ -333,7 +333,7 @@
     { id: 'ds13', lab: 'ds', cat: 'Berechnungen', title: 'Basiswiderstand für 30 mA', level: 2, ds: 'tf-bc547',
       text: 'Dein TF-BC547 soll als Schalter 30 mA übernehmen, angesteuert aus 5 V. Rechne mit dem erzwungenen Stromverstärkungsfaktor 10 aus dem Anwendungsbeispiel des Datenblatts TF-BC547 (IB = IC / 10) und lies VBE bei IC = 30 mA aus der Kennlinie „Base-emitter voltage vs. collector current“ ab (Tamb = 25 °C). Wie groß ist der Basiswiderstand rechnerisch?',
       ask: { label: 'Basiswiderstand RB (rechnerisch)', unit: 'Ω' },
-      hint: ['Zuerst den Basisstrom: IB = IC / 10. Dann der Spannungsabfall am Widerstand: Us − VBE.', 'VBE bei 30 mA liegt laut Kennlinie bei etwa 0,72 V. IB = 30 mA / 10 = 3 mA.', 'RB = (5 V − 0,72 V) / 3 mA = 1,43 kΩ. Normwert nach unten: 1,2 kΩ (E12), dann ist die Sättigung sicher.'],
+      hint: ['Zuerst den Basisstrom: IB = IC / 10. Dann der Spannungsabfall am Widerstand: Us − VBE.', 'VBE bei 30 mA liegt laut Kennlinie bei etwa 0,72 V. IB = 30 mA / 10 = 3 mA. Im Rechner „Basiswiderstand" trägst du dafür hFE = 10 und Übersteuerung 1 ein, dann rechnet er mit IB = IC / 10.', 'RB = (5 V − 0,72 V) / 3 mA = 1,43 kΩ. Normwert nach unten: 1,2 kΩ (E12), dann ist die Sättigung sicher.'],
       start() { return { ds: 'tf-bc547', focus: { section: 'graphs', index: graphIdx('tf-bc547', 'vbe_ic') }, mode: 'ablesen', calc: { id: 'rb', vals: { ic: 30, ust: 5 } } }; },
       sol() { const w = W.rbBc(); return { ds: 'tf-bc547', focus: { section: 'graphs', index: graphIdx('tf-bc547', 'vbe_ic') }, mode: 'ablesen', value: w.r, reads: [{ graphId: 'vbe_ic', series: 0, x: 30, y: w.vbe }] }; },
       check: numCheck({ unit: 'Ω', want: () => W.rbBc().r, tol: 0.05, alts: () => W.rbBc().alt,

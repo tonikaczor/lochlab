@@ -307,7 +307,7 @@
       } },
     { id: 'pb2', lab: 'pcb', cat: 'Grundlagen', title: 'Footprints für den SMD-Bestücker wählen', level: 1,
       text: 'Die Platine ist mit bedrahteten Bauteilen entworfen, aber der Bestücker verarbeitet nur SMD. Tausche die Footprints: beide Widerstände R1 und R2 auf R0603, den Kondensator C1 auf C0603 und die LED D1 auf LED0603. Die Netzliste bleibt gleich, die Pads müssen weiter zu den Pins passen.',
-      hint: ['Jedes Bauteil hat einen Footprint, der die Pads und die Gehäuseform festlegt. Ändere ihn in den Bauteil-Eigenschaften.', 'Die Zahl im Namen ist die Gehäusegröße in Zoll: 0603 = 1,6 x 0,8 mm. R0603 ist ein Widerstand, C0603 ein Kondensator, LED0603 eine LED.', 'R1, R2: R0603. C1: C0603. D1: LED0603. Der Stecker J1 bleibt unverändert.'],
+      hint: ['Jedes Bauteil hat einen Footprint, der die Pads und die Gehäuseform festlegt. Ändere ihn in den Bauteil-Eigenschaften.', 'Die Zahl im Namen ist die Gehäusegröße in Hundertstel Zoll: 0603 = 0,06 x 0,03 Zoll, also etwa 1,6 x 0,8 mm. R0603 ist ein Widerstand, C0603 ein Kondensator, LED0603 eine LED.', 'R1, R2: R0603. C1: C0603. D1: LED0603. Der Stecker J1 bleibt unverändert.'],
       start: () => board('fp1'),
       sol: () => { const b = board('fp1'), m = { R1: 'R0603', R2: 'R0603', C1: 'C0603', D1: 'LED0603' }; b.parts.forEach(p => { if (m[p.ref]) p.fp = m[p.ref]; }); return b; },
       check(b) {
@@ -356,7 +356,7 @@
       check(b) { const out = lnsWidth(b, ['VM', 'SW', 'GND']); out.push(lnConn(b)); out.push(lnShort(b)); out.push(lnDrc(b)); return out; } },
     { id: 'pb7', lab: 'pcb', cat: 'Leiterbahnen', title: 'Säurefallen entschärfen', level: 2,
       text: 'In der LED-Treiber-Platine haben sich spitze Winkel (Säurefallen) in die Leiterbahnen geschlichen. Beim Ätzen bleibt in so einer Ecke Ätzmittel stehen und frisst zu viel Kupfer weg. Beseitige alle Säurefallen: Führe die Bahnen mit 90-Grad- oder 45-Grad-Ecken. Die Netze müssen verbunden bleiben, der DRC darf keine Fehler melden.',
-      hint: ['Ein Winkel zwischen zwei Bahnstücken unter 90 Grad ist eine Säurefalle. Der DRC zeigt dir die Stellen als Warnung.', 'Suche die Bahnen mit einer spitzen Zacke und lösche die überflüssigen Punkte. Ein Knick darf höchstens 45 Grad Richtungsänderung haben, also einen Innenwinkel von 135 Grad.', 'Entferne an jeder markierten Stelle die Zacke oder verlege die Bahn mit Auto-Weg neu. Danach darf der DRC keine Säurefalle mehr melden.'],
+      hint: ['Ein Winkel zwischen zwei Bahnstücken unter 90 Grad ist eine Säurefalle. Der DRC zeigt dir die Stellen als Warnung.', 'Suche die Bahnen mit einer spitzen Zacke und lösche die überflüssigen Punkte. Der Innenwinkel an einem Knick muss mindestens 90 Grad betragen. Am besten knickst du mit 45 Grad Richtungsänderung, das ergibt einen Innenwinkel von 135 Grad.', 'Entferne an jeder markierten Stelle die Zacke oder verlege die Bahn mit Auto-Weg neu. Danach darf der DRC keine Säurefalle mehr melden.'],
       start: () => acidStart(), sol: () => board('exled'),
       check(b) {
         const a = drcOf(b).filter(d => d.type === 'acid');
@@ -545,7 +545,7 @@
       } },
     { id: 'pb26', lab: 'pcb', cat: 'Fertigung', title: 'Gerber-Dateien richtig zuordnen', level: 1,
       text: 'Dein Layout liegt als Gerber-Paket vor (Dateien blinker-F_Cu.gtl, blinker-B_Cu.gbl, ...). Ordne jeder Dateiendung die Lage oder den Zweck zu. Die Endungen folgen der Gerber-Konvention (G = Gerber, T = Top, B = Bottom, L = Layer).',
-      hint: ['Das dritte Zeichen der Endung verrät die Lage: T = oben (Top), B = unten (Bottom). Der Buchstabe danach sagt, was es ist.', '.gtl und .gbl sind Kupfer, .gts und .gbs Lötstopplack (Solder mask), .gtp Lotpaste (Paste), .gto und .gbo Bestückungsdruck (Overlay/Silk).', '.gtl Kupfer oben, .gbl Kupfer unten, .gts/.gbs Lötstopplack oben/unten, .gtp Lotpaste oben, .gto/.gbo Bestückungsdruck oben/unten, .gm1 Platinenumriss, .drl Bohrungen.'],
+      hint: ['Der zweite Buchstabe der Endung verrät die Lage: T = oben (Top), B = unten (Bottom). Der dritte Buchstabe sagt, was es ist.', '.gtl und .gbl sind Kupfer, .gts und .gbs Lötstopplack (Solder mask), .gtp Lotpaste (Paste), .gto und .gbo Bestückungsdruck (Overlay/Silk).', '.gtl Kupfer oben, .gbl Kupfer unten, .gts/.gbs Lötstopplack oben/unten, .gtp Lotpaste oben, .gto/.gbo Bestückungsdruck oben/unten, .gm1 Platinenumriss, .drl Bohrungen.'],
       start: () => withAnswers(board('u555_2'), {}), sol: () => withAnswers(board('u555_2'), gerberSol()), answer: gerberAns(),
       check(b) {
         const a = A(b), files = Object.keys((CORE().gerber(b, { name: 'blinker' }) || {}).files || {});
@@ -624,7 +624,7 @@
       start: () => repStart('ex555', [['crack', 1]], 'pb33'), sol: () => repSol(repStart('ex555', [['crack', 1]], 'pb33')), check: b => repLines(b) },
     { id: 'pb34', lab: 'pcb', cat: 'Fehlersuche', title: 'Das Netzteil bricht zusammen', level: 1,
       text: 'Das Netzteil liefert keine saubere Spannung und bricht unter Last zusammen. Prüfe die Platine anhand des Schaltplans mit Lupe und Messgerät, finde die Ursache und behebe sie. Arbeite im Fehlersuche-Tab.',
-      hint: ['Gepolte Bauteile sind Elkos, Dioden und LEDs. Prüfe, wohin Plus und Minus laut Plan gehören.', 'Schau dir die Bauteile in der Lupe an und vergleiche die Markierung mit dem Schaltplan. Das Bauteil, das nicht zur Polung passt, ist falsch eingebaut.', 'Löte das verpolte Bauteil aus und setze es um 180 Grad gedreht wieder ein (Werkzeug Drehen am Lötkolben).'],
+      hint: ['Gepolte Bauteile sind Elkos, Dioden und LEDs. Prüfe, wohin Plus und Minus laut Plan gehören.', 'Schau dir die Bauteile in der Lupe an und vergleiche die Markierung mit dem Schaltplan. Das Bauteil, das nicht zur Polung passt, ist falsch eingebaut.', 'Löte das verpolte Bauteil aus. Eine Diode oder LED setzt du um 180 Grad gedreht wieder ein (Werkzeug Drehen am Lötkolben). Ein Elko, der verpolt unter Spannung stand, kann innen beschädigt sein: Ersetze ihn durch einen neuen (Werkzeug Bauteil ersetzen) und achte auf den Minusstreifen.'],
       start: () => repStart('exnetz', [['reversed', 1]], 'pb34'), sol: () => repSol(repStart('exnetz', [['reversed', 1]], 'pb34')), check: b => repLines(b) },
     { id: 'pb35', lab: 'pcb', cat: 'Fehlersuche', title: 'Der LED-Treiber wird warm', level: 2,
       text: 'Die LED-Treiber-Platine zieht zu viel Strom und wird warm. Suche mit dem Widerstandsmessgerät und der Lupe die Ursache und beseitige sie. Arbeite im Fehlersuche-Tab.',
